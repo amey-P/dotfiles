@@ -82,7 +82,7 @@ only the apply-time work no layer performs:
 | Script | Why it is not a layer |
 |--------|-----------------------|
 | `20-install-fonts` | Needs to run on any machine that applies configs |
-| `20-install-fzf` | Produces `~/.fzf.zsh`, which `dot_config/zsh/06-tools.zsh` sources and the packaged fzf does not create |
+| `20-install-fzf` | apt only: installs the fzf binary from git into `~/.fzf`, because apt's fzf is too old for `fzf --zsh` |
 | `90-setup-zsh` | `chsh` to zsh |
 
 ### A note on `.chezmoiignore`

@@ -1,13 +1,15 @@
+{{- $mgr := includeTemplate "pkgmgr" . | trim -}}
 #!/bin/bash
 
 set -euo pipefail
 
-{{- if eq .chezmoi.os "linux" }}
-# FZF - install from source if not already installed via package manager
+{{- if eq $mgr "apt" }}
+# apt's fzf is too old for `fzf --zsh`; install the binary from git instead.
+# --bin leaves rc files alone; dot_config/zsh/06-tools.zsh sets up PATH and integration.
 if [[ ! -d "$HOME/.fzf" ]]; then
     echo "Installing FZF from git..."
     git clone --depth 1 https://github.com/junegunn/fzf.git "$HOME/.fzf"
-    "$HOME/.fzf/install" --all
+    "$HOME/.fzf/install" --bin
 else
     echo "FZF already installed."
 fi

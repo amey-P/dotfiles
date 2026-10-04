@@ -17,7 +17,7 @@ packages:
     - neovim
     - zsh
     - nodejs
-    - fzf
+    # no fzf: apt's is too old for `fzf --zsh`; 20-install-fzf installs it from git
     - age
   pacman:
     - git
