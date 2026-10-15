@@ -74,7 +74,7 @@ cargo_tools:
 
 npm_global:
   - "@anthropic-ai/claude-code"
-  - "@mariozechner/pi-coding-agent"
+  - "@earendil-works/pi-coding-agent"
 
 pi_packages:
   - "npm:@plannotator/pi-extension"
