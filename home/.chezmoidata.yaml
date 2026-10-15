@@ -5,6 +5,8 @@
 # Ownership: anything cargo can install is installed by cargo only. The OS
 # lists hold the editors/shell/runtime plus the bootstrap deps cargo, rustup,
 # chezmoi and age need. herdr is installed by its upstream script (01-os.sh).
+# pi_packages are pi plugins, installed unpinned with `pi install <source>`;
+# pi records them in ~/.pi/agent/settings.json, which chezmoi leaves alone.
 
 packages:
   apt:
@@ -73,3 +75,8 @@ cargo_tools:
 npm_global:
   - "@anthropic-ai/claude-code"
   - "@mariozechner/pi-coding-agent"
+
+pi_packages:
+  - "npm:@plannotator/pi-extension"
+  - "npm:pi-herdr-subagents"
+  - "npm:@juicesharp/rpiv-ask-user-question"
