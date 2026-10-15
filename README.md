@@ -34,6 +34,7 @@ git clone https://github.com/amey-P/dotfiles.git ~/dotfiles
 | **Tools** | herdr, FZF, fd, bat, ripgrep, GitUI, Yazi |
 | **Fonts** | Nerd Font (DroidSansMono) |
 | **Agents** | pi, claude-code |
+| **pi plugins** | plannotator, herdr-subagents, ask-user-question (via `pi install`); custom mode-manager and powerline-statusline extensions |
 
 ## Structure
 
@@ -71,6 +72,7 @@ dotfiles/
     │   ├── nvim/                # Neovim + lazy.nvim
     │   ├── zsh/                 # numbered fragments sourced by ~/.zshrc
     │   └── gitui/  yazi/
+    ├── dot_pi/agent/            # ~/.pi/agent: custom extensions + modes.json
     └── encrypted_dot_config.zsh.age
 ```
 
@@ -102,10 +104,11 @@ source scripts/lib/packages.sh
 read_list packages.apt        # one item per line
 read_list cargo_tools
 read_list npm_global
+read_list pi_packages
 ```
 
 Keys are `packages.{apt,pacman,brew,pkg}` — matching what `detect_package_manager`
-returns — plus the flat lists `cargo_tools` and `npm_global`. Anything cargo can install lives in `cargo_tools` only; herdr is installed by its upstream script in `01-os.sh`.
+returns — plus the flat lists `cargo_tools`, `npm_global` and `pi_packages` (pi plugin sources for `pi install`, unpinned). Anything cargo can install lives in `cargo_tools` only; herdr is installed by its upstream script in `01-os.sh`.
 To add a tool, edit that file and nothing else.
 
 ## Chezmoi-only Install
@@ -123,6 +126,7 @@ This is the same flow as the one-liner in [Quick Start](#quick-start).
 | `20-rustup` | rustup (not on Termux) |
 | `30-cargo-tools` | `cargo_tools` not already in `cargo install --list` |
 | `40-npm-globals` | `npm_global` |
+| `45-pi-packages` | `pi_packages` via `pi install`, skipping ones `pi list` already shows |
 | `50-herdr` | herdr upstream installer |
 
 | Installer | Chezmoi |
@@ -140,7 +144,7 @@ Installation happens in 4 ordered layers:
 |-------|-------------|-----------------|
 | **os** | System packages (zsh, neovim, emacs, fzf, node) + herdr | apt/pacman/brew/pkg |
 | **cargo** | Rust toolchain + tools (fd, bat, ripgrep, gitui, yazi) | cargo |
-| **npm** | NPM global packages (pi, claude-code) | npm |
+| **npm** | NPM global packages (pi, claude-code) + pi plugins | npm, pi |
 | **config** | Dotfile configuration via chezmoi | chezmoi |
 
 ## Installation Options
