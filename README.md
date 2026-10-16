@@ -143,7 +143,7 @@ Installation happens in 4 ordered layers:
 | Layer | Description | Package Manager |
 |-------|-------------|-----------------|
 | **os** | System packages (zsh, neovim, emacs, fzf, node) + herdr | apt/pacman/brew/pkg |
-| **cargo** | Rust toolchain + tools (fd, bat, ripgrep, gitui, yazi) | cargo |
+| **cargo** | Rust toolchain + tools (fd, bat, ripgrep, gitui, yazi; macOS gets yazi from brew) | cargo |
 | **npm** | NPM global packages (pi, claude-code) + pi plugins | npm, pi |
 | **config** | Dotfile configuration via chezmoi | chezmoi |
 

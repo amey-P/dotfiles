@@ -13,10 +13,24 @@ if ! command -v cargo >/dev/null 2>&1; then
     exit 0
 fi
 
+# crate name -> installed binary, where they differ (mirrors scripts/layers/02-cargo.sh)
+crate_binary() {
+    case "$1" in
+        fd-find) echo fd ;;
+        ripgrep) echo rg ;;
+        yazi-fm) echo yazi ;;
+        yazi-cli) echo ya ;;
+        *) echo "$1" ;;
+    esac
+}
+
 installed="$(cargo install --list)"
 for crate in {{ .cargo_tools | join " " }}; do
     if printf '%s\n' "$installed" | grep -q "^$crate v"; then
         echo "cargo: $crate already installed"
+    elif command -v "$(crate_binary "$crate")" >/dev/null 2>&1; then
+        # e.g. yazi from brew on macOS
+        echo "cargo: $crate already on PATH, skipping"
     else
         cargo install --locked "$crate" || echo "warn: cargo install failed: $crate" >&2
     fi
