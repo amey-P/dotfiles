@@ -5,7 +5,7 @@ return {
         -- fuzzy = { implementation = "prefer_rust_with_warning" },
         -- version = 'v0.11.0',
         -- version = '1.*',
-        dependencies = { 'L3MON4D3/LuaSnip' },
+        dependencies = { 'L3MON4D3/LuaSnip', 'saghen/blink.lib' },
 
         ---@module 'blink.cmp'
         ---@type blink.cmp.Config

@@ -1,11 +1,3 @@
-require('nvim-treesitter.configs').setup({
-    ensure_installed = { "elixir", "heex", "eex" }, -- Automatically install these
-    highlight = {
-        enable = true,                            -- This is the critical line
-        additional_vim_regex_highlighting = false,
-    },
-})
-
 local runtime_path = vim.split(package.path, ';')
 table.insert(runtime_path, "lua/?.lua")
 table.insert(runtime_path, "lua/?/init.lua")
