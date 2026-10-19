@@ -4,7 +4,7 @@
 
 set -uo pipefail
 
-REPO_URL="git@github.com:amey-P/dotfiles.git"
+REPO_URL="https://github.com/amey-P/dotfiles.git"
 INSTALL_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
 
 echo "Bootstrapping dotfiles from $REPO_URL"
@@ -31,7 +31,6 @@ if [[ ! -d "$INSTALL_DIR" ]]; then
     echo "Cloning repository..."
     git clone "$REPO_URL" "$INSTALL_DIR" || {
         echo "Error: Failed to clone repository"
-        echo "Make sure you have SSH access to GitHub or use HTTPS"
         exit 1
     }
 fi

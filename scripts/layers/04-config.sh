@@ -31,7 +31,7 @@ main() {
     # Apply configurations
     step "chezmoi-apply" || return $?
     
-    local repo="git@github.com:amey-P/dotfiles.git"
+    local repo="https://github.com/amey-P/dotfiles.git"
     log_info "Applying dotfiles from $repo"
     echo ""
     

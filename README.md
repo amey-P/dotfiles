@@ -64,7 +64,7 @@ dotfiles/
     ├── .chezmoidata.yaml        # ← single source of truth for package lists
     ├── .chezmoiexternal.toml    # oh-my-zsh
     ├── .chezmoiignore           # target-path exclusions (see note below)
-    ├── .chezmoi.toml.tmpl       # age encryption config
+    ├── .chezmoi.toml.tmpl       # chezmoi config (merge tool)
     ├── .chezmoiscripts/         # apply-time hooks (fonts, fzf, chsh)
     ├── dot_zshrc.tmpl           # ~/.zshrc (templated)
     ├── dot_vimrc, dot_emacs, dot_Xmodmap, dot_vim/
@@ -72,8 +72,7 @@ dotfiles/
     │   ├── nvim/                # Neovim + lazy.nvim
     │   ├── zsh/                 # numbered fragments sourced by ~/.zshrc
     │   └── gitui/  yazi/
-    ├── dot_pi/agent/            # ~/.pi/agent: custom extensions + modes.json
-    └── encrypted_dot_config.zsh.age
+    └── dot_pi/agent/            # ~/.pi/agent: custom extensions + modes.json
 ```
 
 ### Who installs what
@@ -234,19 +233,11 @@ chezmoi cd                # Open shell in source directory (lands in home/)
 chezmoi managed           # List everything chezmoi would write
 ```
 
-## Secrets Management
+## Machine-local Settings
 
-Secrets are encrypted with [age](https://age-encryption.org/). The encrypted file `home/encrypted_dot_config.zsh.age` decrypts to `~/.config.zsh` at apply time.
-
-**Backup your key:**
-```bash
-~/.config/chezmoi/key.txt   # Keep this safe!
-```
-
-Transfer to new machines:
-```bash
-scp other-machine:~/.config/chezmoi/key.txt ~/.config/chezmoi/key.txt
-```
+`~/.zshrc` sources `~/.config.zsh` if it exists. chezmoi doesn't manage it, so
+use it for per-machine secrets (API tokens, work-only PATHs) that should never
+be committed.
 
 ## Adding New Configs
 
@@ -256,7 +247,4 @@ chezmoi add ~/.config/newapp/config.toml
 
 # Add as template (for machine-specific values)
 chezmoi add --template ~/.config/app/rc
-
-# Encrypt a secret
-chezmoi add --encrypt ~/.secret
 ```

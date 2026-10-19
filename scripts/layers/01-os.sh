@@ -38,7 +38,7 @@ main() {
     if [[ ${#packages[@]} -eq 0 ]]; then
         log_warn "No package list defined for '$pkg_mgr' in $PKG_DATA_FILE"
         install_herdr
-        log_info "Install manually: git, curl, gcc, pkg-config, openssl, emacs, neovim, zsh, node, fzf, age"
+        log_info "Install manually: git, curl, gcc, pkg-config, openssl, emacs, neovim, zsh, node, fzf"
         return 0
     fi
 

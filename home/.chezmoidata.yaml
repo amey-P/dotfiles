@@ -3,8 +3,8 @@
 # Keep the shape flat: two levels max, plain scalar list items.
 #
 # Ownership: anything cargo can install is installed by cargo only. The OS
-# lists hold the editors/shell/runtime plus the bootstrap deps cargo, rustup,
-# chezmoi and age need. herdr is installed by its upstream script (01-os.sh).
+# lists hold the editors/shell/runtime plus the bootstrap deps cargo, rustup
+# and chezmoi need. herdr is installed by its upstream script (01-os.sh).
 # pi_packages are pi plugins, installed unpinned with `pi install <source>`;
 # pi records them in ~/.pi/agent/settings.json, which chezmoi leaves alone.
 
@@ -20,7 +20,6 @@ packages:
     - zsh
     - nodejs
     # no fzf: apt's is too old for `fzf --zsh`; 20-install-fzf installs it from git
-    - age
   pacman:
     - git
     - curl
@@ -32,7 +31,6 @@ packages:
     - zsh
     - nodejs
     - fzf
-    - age
   brew:
     - git
     - curl
@@ -44,7 +42,6 @@ packages:
     - zsh
     - node
     - fzf
-    - age
     # yazi's cargo build fails on macOS; 30-cargo-tools skips it once brew's is on PATH
     - yazi
   # Termux has no cargo layer, so the cargo tools come from pkg here.
@@ -59,7 +56,6 @@ packages:
     - zsh
     - nodejs
     - fzf
-    - age
     - fd
     - bat
     - ripgrep

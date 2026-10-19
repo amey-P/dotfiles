@@ -6,7 +6,7 @@
 # hash: {{ $pkgs | toJson | sha256sum }}
 set -eu
 {{ if not $pkgs }}
-echo "os-packages: no package list for '{{ $mgr }}'; install manually: git curl gcc pkg-config openssl emacs neovim zsh node fzf age"
+echo "os-packages: no package list for '{{ $mgr }}'; install manually: git curl gcc pkg-config openssl emacs neovim zsh node fzf"
 {{- else }}
 SUDO=""
 if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
