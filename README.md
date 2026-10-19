@@ -94,6 +94,14 @@ names (`dot_config/nvim/plugin/`). Patterns written in source form are silently
 ignored and do nothing. Paths supplied by `.chezmoiexternal.toml` must not be
 listed there — ignoring them prevents the external from installing at all.
 
+### Zsh startup
+
+The fragments in `home/dot_config/zsh/` only wire up tools that are actually
+installed (cargo's `~/.cargo/env`, fzf, herdr completions, aliases), checked at
+shell startup. `02-herdr.zsh` execs into herdr for local interactive terminals,
+skipping SSH, tmux, editor/IDE terminals and shells already inside herdr. Set
+`HERDR_AUTOSTART=0` to opt out.
+
 ## Package Lists
 
 `home/.chezmoidata.yaml` is the only place package lists are defined. The

@@ -10,6 +10,7 @@ HIST_STAMPS="yyyy-mm-dd"
 
 plugins=(
 	git
+	herdr
 	vi-mode
 )
 
