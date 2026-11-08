@@ -97,9 +97,9 @@ listed there — ignoring them prevents the external from installing at all.
 
 The fragments in `home/dot_config/zsh/` only wire up tools that are actually
 installed (cargo's `~/.cargo/env`, fzf, herdr completions, aliases), checked at
-shell startup. `02-herdr.zsh` execs into herdr for local interactive terminals,
-skipping SSH, tmux, editor/IDE terminals and shells already inside herdr. Set
-`HERDR_AUTOSTART=0` to opt out.
+shell startup. `02-herdr.zsh` execs into herdr for local interactive terminals only when
+`HERDR_AUTOSTART=1` is set, skipping SSH, tmux, editor/IDE terminals and shells
+already inside herdr.
 
 ## Package Lists
 
