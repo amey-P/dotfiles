@@ -7,3 +7,6 @@ if [[ -d ~/.fzf/bin && ! "$PATH" == *$HOME/.fzf/bin* ]]; then
 fi
 
 (( $+commands[fzf] )) && source <(fzf --zsh)
+
+# after oh-my-zsh (compinit) and the fzf PATH setup, so `zi` finds fzf
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"

@@ -61,6 +61,7 @@ packages:
     - ripgrep
     - gitui
     - yazi
+    - zoxide
 
 cargo_tools:
   - fd-find
@@ -69,6 +70,7 @@ cargo_tools:
   - yazi-fm
   - yazi-cli
   - ripgrep
+  - zoxide
 
 npm_global:
   - "@anthropic-ai/claude-code"

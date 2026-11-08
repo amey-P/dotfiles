@@ -31,7 +31,7 @@ git clone https://github.com/amey-P/dotfiles.git ~/dotfiles
 |----------|------------|
 | **Shell** | Zsh, Oh My Zsh |
 | **Editor** | Neovim, Emacs |
-| **Tools** | herdr, FZF, fd, bat, ripgrep, GitUI, Yazi |
+| **Tools** | herdr, FZF, fd, bat, ripgrep, GitUI, Yazi, zoxide |
 | **Fonts** | Nerd Font (DroidSansMono) |
 | **Agents** | pi, claude-code |
 | **pi plugins** | plannotator, herdr-subagents, ask-user-question (via `pi install`); custom mode-manager and powerline-statusline extensions |
@@ -96,7 +96,7 @@ listed there — ignoring them prevents the external from installing at all.
 ### Zsh startup
 
 The fragments in `home/dot_config/zsh/` only wire up tools that are actually
-installed (cargo's `~/.cargo/env`, fzf, herdr completions, aliases), checked at
+installed (cargo's `~/.cargo/env`, fzf, zoxide, herdr completions, aliases), checked at
 shell startup. `02-herdr.zsh` execs into herdr for local interactive terminals only when
 `HERDR_AUTOSTART=1` is set, skipping SSH, tmux, editor/IDE terminals and shells
 already inside herdr.
@@ -150,7 +150,7 @@ Installation happens in 4 ordered layers:
 | Layer | Description | Package Manager |
 |-------|-------------|-----------------|
 | **os** | System packages (zsh, neovim, emacs, fzf, node) + herdr | apt/pacman/brew/pkg |
-| **cargo** | Rust toolchain + tools (fd, bat, ripgrep, gitui, yazi; macOS gets yazi from brew) | cargo |
+| **cargo** | Rust toolchain + tools (fd, bat, ripgrep, gitui, yazi, zoxide; macOS gets yazi from brew) | cargo |
 | **npm** | NPM global packages (pi, claude-code) + pi plugins | npm, pi |
 | **config** | Dotfile configuration via chezmoi | chezmoi |
 
