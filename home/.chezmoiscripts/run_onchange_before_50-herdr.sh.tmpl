@@ -1,9 +1,9 @@
 #!/bin/bash
 # herdr, from its upstream install script.
 set -eu
-
+{{ includeTemplate "prelude" (dict "name" "50-herdr" "home" .chezmoi.homeDir) }}
 if command -v herdr >/dev/null 2>&1; then
     echo "herdr: already installed"
 else
-    curl -fsSL https://herdr.dev/install.sh | sh || echo "warn: herdr install failed" >&2
+    (set -o pipefail; curl -fsSL https://herdr.dev/install.sh | sh) || fail herdr
 fi

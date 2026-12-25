@@ -8,8 +8,9 @@ brew
 {{- else if or (eq .chezmoi.os "android") (and (eq .chezmoi.os "linux") (lookPath "pkg") (not (lookPath "apt"))) -}}
 pkg
 {{- else if eq .chezmoi.os "linux" -}}
-  {{- $id := .chezmoi.osRelease.id | default "" -}}
-  {{- $like := .chezmoi.osRelease.idLike | default "" -}}
+  {{- /* Debian and Arch have no ID_LIKE; get returns "" for a missing key */ -}}
+  {{- $id := get .chezmoi.osRelease "id" -}}
+  {{- $like := get .chezmoi.osRelease "idLike" -}}
   {{- if or (has $id (list "ubuntu" "debian" "pop" "linuxmint")) (contains "debian" $like) -}}
 apt
   {{- else if or (has $id (list "arch" "manjaro" "endeavouros")) (contains "arch" $like) -}}

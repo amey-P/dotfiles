@@ -1,0 +1,27 @@
+{{- /*
+  Shared start of the tool-install scripts: PATH, and failure tracking.
+  fail <tool> notes a failure and lets the script go on. On exit the failures
+  are saved to a marker file, whose content is rendered into the script here, so
+  the script changes and chezmoi reruns it on the next apply. 99-report lists them.
+  Use: {{ includeTemplate "prelude" (dict "name" "30-cargo-tools" "home" .chezmoi.homeDir) }}
+*/ -}}
+{{- $marker := joinPath .home ".local/state/dotfiles/failed" .name -}}
+{{- if stat $marker }}# retrying: {{ include $marker | trim }}
+{{ end -}}
+export PATH="$HOME/.local/opt/node/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+
+MARKER="$HOME/.local/state/dotfiles/failed/{{ .name }}"
+FAILED=""
+fail() {
+    echo "warn: $1 failed to install" >&2
+    FAILED="$FAILED $1"
+}
+save_failures() {
+    if [ -n "$FAILED" ]; then
+        mkdir -p "$(dirname "$MARKER")"
+        echo "$(date +%s)$FAILED" > "$MARKER"
+    else
+        rm -f "$MARKER"
+    fi
+}
+trap save_failures EXIT

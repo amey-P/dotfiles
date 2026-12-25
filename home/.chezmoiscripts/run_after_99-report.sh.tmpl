@@ -1,0 +1,9 @@
+{{- /* Renders empty, so chezmoi skips it, unless an install script left a marker. */ -}}
+{{- if glob (joinPath .chezmoi.homeDir ".local/state/dotfiles/failed/*") -}}
+#!/bin/bash
+echo "Some tools failed to install; the next chezmoi apply tries them again:" >&2
+for f in "$HOME"/.local/state/dotfiles/failed/*; do
+    echo "  $(basename "$f"):$(cut -d' ' -f2- "$f" | sed 's/^/ /')" >&2
+done
+exit 1
+{{ end -}}

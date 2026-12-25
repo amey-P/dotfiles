@@ -1,6 +1,6 @@
 # dotfiles
 
-Personal dotfiles managed with [chezmoi](https://www.chezmoi.io/), which also installs the packages and tools they need (there is a legacy shell installer under `scripts/` as well). Supports Linux (Debian/Ubuntu, Arch), macOS, and Termux (Android).
+Personal dotfiles managed with [chezmoi](https://www.chezmoi.io/), which also installs the packages and tools they need. Supports Linux (Debian/Ubuntu, Arch), macOS, and Termux (Android).
 
 ## Quick Start
 
@@ -18,13 +18,6 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply amey-P/dotfiles
 - Already have chezmoi? `chezmoi init --apply amey-P/dotfiles`.
 - Later: `chezmoi update` pulls and applies; `chezmoi diff` previews changes.
 
-### Legacy installer
-
-```bash
-git clone https://github.com/amey-P/dotfiles.git ~/dotfiles
-~/dotfiles/scripts/install.sh          # add --tui for the interactive front-end
-```
-
 ## What Gets Installed
 
 | Category | Components |
@@ -39,34 +32,19 @@ Agent configs, skills and plugins are managed separately, in agentctl.
 
 ## Structure
 
-The repo holds two independent systems, and `.chezmoiroot` keeps them apart:
-everything chezmoi manages lives under `home/`, and nothing outside it is ever
-written to your home directory.
+`.chezmoiroot` points chezmoi at `home/`; nothing outside it is ever written to
+your home directory.
 
 ```
 dotfiles/
-├── .chezmoiroot                 # contains "home" — chezmoi's source root
-├── install                      # bootstrap: clone repo, hand off to installer
-├── scripts/                     # installation — never applied to $HOME
-│   ├── install.sh               # orchestrator + CLI
-│   ├── tui.py                   # optional ncurses front-end
-│   ├── layers/                  # installation layers, run in order
-│   │   ├── 01-os.sh             # system packages
-│   │   ├── 02-cargo.sh          # Rust/Cargo tools
-│   │   ├── 03-npm.sh            # NPM global packages
-│   │   └── 04-config.sh         # hands off to chezmoi
-│   └── lib/                     # shared libraries
-│       ├── logger.sh            # logging
-│       ├── detection.sh         # OS/distro/package-manager detection
-│       ├── state.sh             # sentinel-based state tracking
-│       └── packages.sh          # reads package lists from .chezmoidata.yaml
-│
-└── home/                        # chezmoi source state — applied to $HOME
+├── .chezmoiroot                 # contains "home", chezmoi's source root
+└── home/                        # chezmoi source state, applied to $HOME
     ├── .chezmoidata.yaml        # ← single source of truth for package lists
     ├── .chezmoiexternal.toml    # oh-my-zsh
     ├── .chezmoiignore           # target-path exclusions (see note below)
     ├── .chezmoi.toml.tmpl       # chezmoi config (merge tool)
-    ├── .chezmoiscripts/         # apply-time hooks (fonts, fzf, chsh)
+    ├── .chezmoiscripts/         # installs packages, tools and fonts
+    ├── .chezmoitemplates/       # pkgmgr (which package manager), prelude (failure tracking)
     ├── dot_zshrc.tmpl           # ~/.zshrc (templated)
     ├── dot_vimrc, dot_emacs, dot_Xmodmap, dot_vim/
     └── dot_config/              # ~/.config
@@ -74,17 +52,6 @@ dotfiles/
         ├── zsh/                 # numbered fragments sourced by ~/.zshrc
         └── gitui/  yazi/
 ```
-
-### Who installs what
-
-Package installation belongs to `scripts/layers/`. `home/.chezmoiscripts/` holds
-only the apply-time work no layer performs:
-
-| Script | Why it is not a layer |
-|--------|-----------------------|
-| `20-install-fonts` | Needs to run on any machine that applies configs |
-| `20-install-fzf` | apt only: installs the fzf binary from git into `~/.fzf`, because apt's fzf is too old for `fzf --zsh` |
-| `90-setup-zsh` | `chsh` to zsh |
 
 ### A note on `.chezmoiignore`
 
@@ -103,113 +70,37 @@ already inside herdr.
 
 ## Package Lists
 
-`home/.chezmoidata.yaml` is the only place package lists are defined. The
-installer layers read it through `read_list` in `scripts/lib/packages.sh`:
+`home/.chezmoidata.yaml` is the only place package lists are defined:
+`packages.{apt,pacman,brew,pkg}`, `cargo_tools` and `npm_global`. Anything cargo
+can install lives in `cargo_tools` only.
 
-```bash
-source scripts/lib/packages.sh
-read_list packages.apt        # one item per line
-read_list cargo_tools
-read_list npm_global
-```
+## Install Scripts
 
-Keys are `packages.{apt,pacman,brew,pkg}` — matching what `detect_package_manager`
-returns — plus the flat lists `cargo_tools` and `npm_global`. Anything cargo can install lives in `cargo_tools` only; herdr, the Herdr app and (on apt) uv are installed by their upstream scripts. Fonts are listed in `20-install-fonts`.
-To add a tool, edit that file and nothing else.
-
-## Chezmoi-only Install
-
-Chezmoi can do everything the installer layers do, with no dependency on `scripts/`.
-The install steps are `run_onchange_before_*` scripts in `home/.chezmoiscripts/`,
-templated over the same `.chezmoidata.yaml` lists. Each reruns only when its own
-list changes.
-
-This is the same flow as the one-liner in [Quick Start](#quick-start).
+The scripts in `home/.chezmoiscripts/` run during `chezmoi apply`. Each reruns
+only when its own content or package list changes.
 
 | Script | Does |
 |--------|------|
-| `10-os-packages` | `packages.<manager>` via apt/pacman/brew/pkg (manager picked by `.chezmoitemplates/pkgmgr`) |
+| `10-os-packages` | `packages.<manager>` via apt/pacman/brew/pkg |
+| `15-linux-binaries` | Official Neovim, Node LTS and yazi builds into `~/.local/opt`, when the distro's are missing or too old |
 | `20-rustup` | rustup (not on Termux) |
-| `30-cargo-tools` | `cargo_tools` not already in `cargo install --list` |
+| `30-cargo-tools` | `cargo_tools` that aren't installed yet |
 | `40-npm-globals` | `npm_global` |
 | `50-herdr` | herdr upstream installer |
 | `55-uv` | uv upstream installer, when no package provided it (not on Termux) |
 | `60-herdr-app` | Herdr app upstream installer, which adds herdr-core (not on Termux) |
+| `20-install-fonts` | Fonts, after the configs are written |
+| `20-install-fzf` | apt only: fzf from git into `~/.fzf`, because apt's is too old for `fzf --zsh` |
+| `90-setup-zsh` | `chsh` to zsh |
+| `99-report` | Lists tools that failed and makes the apply exit with an error |
 
-| Installer | Chezmoi |
-|-----------|---------|
-| `--dry-run` | `chezmoi apply --dry-run --verbose` |
-| `--force <layer>` | `chezmoi state delete-bucket --bucket=scriptState`, then `chezmoi apply` |
-| `--list` | `chezmoi state dump` |
-| `--skip` / TUI | no equivalent |
+A tool that fails doesn't stop the others. The failure is noted in
+`~/.local/state/dotfiles/failed/`, and every `chezmoi apply` tries that script
+again until it succeeds.
 
-## Installation Layers
-
-Installation happens in 4 ordered layers:
-
-| Layer | Description | Package Manager |
-|-------|-------------|-----------------|
-| **os** | System packages (zsh, neovim, emacs, fzf, node, wget, uv) + herdr, Herdr app | apt/pacman/brew/pkg |
-| **cargo** | Rust toolchain + tools (fd, bat, ripgrep, gitui, yazi, zoxide, dua; macOS gets yazi from brew) | cargo |
-| **npm** | NPM global packages (pi, claude-code) | npm |
-| **config** | Dotfile configuration via chezmoi | chezmoi |
-
-## Installation Options
-
-```bash
-# Full installation (all layers)
-./scripts/install.sh
-
-# Dry run (preview)
-./scripts/install.sh --dry-run
-
-# Verbose/debug output
-./scripts/install.sh --verbose
-./scripts/install.sh --debug
-
-# Skip a layer
-./scripts/install.sh --skip os          # Skip system packages
-./scripts/install.sh --skip cargo       # Skip Rust tools
-
-# Force rerun a layer
-./scripts/install.sh --force npm        # Force NPM reinstall
-
-# Reset all state
-./scripts/install.sh --reset
-
-# List completed layers
-./scripts/install.sh --list
-
-# Run only installation layers (no config)
-./scripts/install.sh --layers-only
-
-# Run only configuration layer
-./scripts/install.sh --config-only
-
-# ncurses TUI (optional: pip install blessed, else CLI fallback)
-./scripts/install.sh --tui
-```
-
-## State & Resume
-
-The installer tracks completed layers in `~/.local/state/dotfiles/`. If the installation fails, simply re-run and it will resume from where it left off.
-
-```bash
-# View completed layers
-./scripts/install.sh --list
-
-# Force rerun a failed layer
-./scripts/install.sh --force cargo
-```
-
-## Self-Healing
-
-Installation layers are idempotent:
-- Package installation: `apt install` is idempotent, skips already-installed packages
-- Cargo tools: Installs only missing tools
-- NPM packages: Skips already-installed packages
-
-If a layer fails, fix the issue and re-run — the installer won't redo successful layers.
+To rerun everything: `chezmoi state delete-bucket --bucket=entryState` and
+`--bucket=scriptState`, then `chezmoi apply`. Preview with
+`chezmoi apply --dry-run --verbose`.
 
 ## Platform Support
 

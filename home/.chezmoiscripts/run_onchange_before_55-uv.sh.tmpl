@@ -4,9 +4,10 @@ set -eu
 {{ if eq (includeTemplate "pkgmgr" . | trim) "pkg" }}
 echo "uv: installed from pkg on Termux"
 {{- else }}
+{{ includeTemplate "prelude" (dict "name" "55-uv" "home" .chezmoi.homeDir) }}
 if command -v uv >/dev/null 2>&1; then
     echo "uv: already installed"
 else
-    curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh || echo "warn: uv install failed" >&2
+    (set -o pipefail; curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh) || fail uv
 fi
 {{ end -}}

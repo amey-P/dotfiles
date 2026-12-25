@@ -4,9 +4,10 @@ set -eu
 {{ if eq (includeTemplate "pkgmgr" . | trim) "pkg" }}
 echo "herdr-app: skipped on Termux"
 {{- else }}
-if command -v herdr-app >/dev/null 2>&1 || [ -x "$HOME/.local/bin/herdr-app" ]; then
+{{ includeTemplate "prelude" (dict "name" "60-herdr-app" "home" .chezmoi.homeDir) }}
+if command -v herdr-app >/dev/null 2>&1; then
     echo "herdr-app: already installed"
 else
-    curl -fsSL https://releases.herdr.dev/app/install.sh | sh || echo "warn: herdr-app install failed" >&2
+    (set -o pipefail; curl -fsSL https://releases.herdr.dev/app/install.sh | sh) || fail herdr-app
 fi
 {{ end -}}

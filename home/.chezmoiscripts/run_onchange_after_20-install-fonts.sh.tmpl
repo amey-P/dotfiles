@@ -11,13 +11,19 @@ echo "No font directory for {{ .chezmoi.os }}; skipping."
 exit 0
 {{- end }}
 
+{{ includeTemplate "prelude" (dict "name" "20-install-fonts" "home" .chezmoi.homeDir) }}
 NERD="https://raw.githubusercontent.com/ryanoasis/nerd-fonts/HEAD/patched-fonts"
 GOOGLE="https://raw.githubusercontent.com/google/fonts/main/ofl"
 
 mkdir -p "$FONT_DIR"
 
-# fetch <file name> <url>: a failure only warns, so the others still install
+# fetch <file name> <url>, in the background
+WANTED=()
 fetch() {
+    WANTED+=("$1")
+    download "$1" "$2" &
+}
+download() {
     local dest="$FONT_DIR/$1"
     [[ -f "$dest" ]] && return 0
     echo "Downloading font: $1"
@@ -25,22 +31,24 @@ fetch() {
         mv -f "$dest.part" "$dest"
     else
         rm -f "$dest.part"
-        echo "warn: font download failed: $1" >&2
     fi
 }
 
-fetch DroidSansMNerdFont-Regular.otf "$NERD/DroidSansMono/DroidSansMNerdFont-Regular.otf" &
+fetch DroidSansMNerdFont-Regular.otf "$NERD/DroidSansMono/DroidSansMNerdFont-Regular.otf"
 for f in FiraCodeNerdFont{,Mono}-{Regular,Bold}.ttf; do
-    fetch "$f" "$NERD/FiraCode/$f" &
+    fetch "$f" "$NERD/FiraCode/$f"
 done
 
 # Variable fonts, saved under the names Google Fonts downloads use
 for style in "" "-Italic"; do
-    fetch "EBGaramond$style-VariableFont_wght.ttf" "$GOOGLE/ebgaramond/EBGaramond$style%5Bwght%5D.ttf" &
-    fetch "SourceSerif4$style-VariableFont_opsz,wght.ttf" "$GOOGLE/sourceserif4/SourceSerif4$style%5Bopsz,wght%5D.ttf" &
-    fetch "LibreBaskerville$style-VariableFont_wght.ttf" "$GOOGLE/librebaskerville/LibreBaskerville$style%5Bwght%5D.ttf" &
+    fetch "EBGaramond$style-VariableFont_wght.ttf" "$GOOGLE/ebgaramond/EBGaramond$style%5Bwght%5D.ttf"
+    fetch "SourceSerif4$style-VariableFont_opsz,wght.ttf" "$GOOGLE/sourceserif4/SourceSerif4$style%5Bopsz,wght%5D.ttf"
+    fetch "LibreBaskerville$style-VariableFont_wght.ttf" "$GOOGLE/librebaskerville/LibreBaskerville$style%5Bwght%5D.ttf"
 done
 wait
+for f in "${WANTED[@]}"; do
+    [[ -f "$FONT_DIR/$f" ]] || fail "$f"
+done
 
 if command -v fc-cache >/dev/null 2>&1; then
     fc-cache -f "$FONT_DIR"

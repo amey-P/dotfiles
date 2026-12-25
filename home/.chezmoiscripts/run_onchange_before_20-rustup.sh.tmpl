@@ -4,9 +4,10 @@ set -eu
 {{ if eq (includeTemplate "pkgmgr" . | trim) "pkg" }}
 echo "rustup: skipped on Termux"
 {{- else }}
+{{ includeTemplate "prelude" (dict "name" "20-rustup" "home" .chezmoi.homeDir) }}
 if command -v rustup >/dev/null 2>&1; then
     echo "rustup: already installed"
 else
-    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
+    (set -o pipefail; curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path) || fail rustup
 fi
 {{ end -}}

@@ -1,0 +1,83 @@
+#!/bin/bash
+# Neovim, Node and yazi from their official Linux builds, into ~/.local/opt, for
+# distros that package them too old or not at all. Anything recent enough is kept.
+set -euo pipefail
+{{ if or (ne .chezmoi.os "linux") (eq (includeTemplate "pkgmgr" . | trim) "pkg") }}
+echo "linux-binaries: not needed here"
+{{- else }}
+{{ includeTemplate "prelude" (dict "name" "15-linux-binaries" "home" .chezmoi.homeDir) }}
+OPT="$HOME/.local/opt"
+BIN="$HOME/.local/bin"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"; save_failures' EXIT
+mkdir -p "$OPT" "$BIN"
+
+case "$(uname -m)" in
+    x86_64) nvim_arch=x86_64 node_arch=x64 yazi_arch=x86_64 ;;
+    aarch64) nvim_arch=arm64 node_arch=arm64 yazi_arch=aarch64 ;;
+    *) echo "linux-binaries: no builds for $(uname -m)" >&2; exit 0 ;;
+esac
+
+# at_least <version> <minimum>
+at_least() {
+    [ "$(printf '%s\n' "$2" "$1" | sort -V | head -n 1)" = "$2" ]
+}
+
+# place <name>: swap the unpacked $TMP/<name> into ~/.local/opt
+place() {
+    rm -rf "${OPT:?}/$1" && mv "$TMP/$1" "$OPT/$1"
+}
+
+install_nvim() {
+    mkdir "$TMP/nvim" &&
+        curl -fsSL "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-$nvim_arch.tar.gz" |
+        tar -xz -C "$TMP/nvim" --strip-components=1 &&
+        place nvim && ln -sfn "$OPT/nvim/bin/nvim" "$BIN/nvim"
+}
+
+# Latest LTS. ~/.local/opt/node/bin goes on PATH (01-options.zsh) instead of
+# being linked, so commands from `npm install -g` are found too.
+install_node() {
+    local version file
+    curl -fsSL https://nodejs.org/dist/index.tab -o "$TMP/index.tab" || return 1
+    version="$(awk -F'\t' '!v && NR > 1 && $10 != "-" { v = $1 } END { print v }' "$TMP/index.tab")"
+    file="node-$version-linux-$node_arch.tar.gz"
+    curl -fsSL "https://nodejs.org/dist/$version/$file" -o "$TMP/$file" &&
+        curl -fsSL "https://nodejs.org/dist/$version/SHASUMS256.txt" -o "$TMP/sums" &&
+        (cd "$TMP" && grep " $file\$" sums | sha256sum -c - >/dev/null) &&
+        mkdir "$TMP/node" && tar -xz -C "$TMP/node" --strip-components=1 -f "$TMP/$file" &&
+        place node
+}
+
+install_yazi() {
+    local dir="yazi-$yazi_arch-unknown-linux-musl"
+    curl -fsSL "https://github.com/sxyazi/yazi/releases/latest/download/$dir.zip" -o "$TMP/yazi.zip" &&
+        unzip -q "$TMP/yazi.zip" -d "$TMP" && mv "$TMP/$dir" "$TMP/yazi" && place yazi &&
+        ln -sfn "$OPT/yazi/yazi" "$BIN/yazi" && ln -sfn "$OPT/yazi/ya" "$BIN/ya"
+}
+
+# 0.11 added vim.lsp.config, which the nvim config uses
+have="$(nvim --version 2>/dev/null | sed -n '1s/^NVIM v//p' || true)"
+if at_least "${have:-0}" 0.11; then
+    echo "neovim: $have already installed"
+else
+    echo "neovim: installing the official build"
+    install_nvim || fail neovim
+fi
+
+# 22.19 is the oldest Node that pi supports
+have="$(node --version 2>/dev/null | sed 's/^v//' || true)"
+if at_least "${have:-0}" 22.19 && command -v npm >/dev/null 2>&1; then
+    echo "node: $have already installed"
+else
+    echo "node: installing the official build"
+    install_node || fail node
+fi
+
+if command -v yazi >/dev/null 2>&1; then
+    echo "yazi: already installed"
+else
+    echo "yazi: installing the official build"
+    install_yazi || fail yazi
+fi
+{{ end -}}

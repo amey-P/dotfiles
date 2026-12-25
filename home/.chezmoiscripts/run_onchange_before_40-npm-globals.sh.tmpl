@@ -6,16 +6,23 @@ set -eu
 {{ if not .npm_global }}
 echo "npm-globals: nothing to do"
 {{- else }}
+{{ includeTemplate "prelude" (dict "name" "40-npm-globals" "home" .chezmoi.homeDir) }}
 if ! command -v npm >/dev/null 2>&1; then
-    echo "npm-globals: npm not found, skipping" >&2
+    fail npm
     exit 0
+fi
+
+# A system Node (e.g. pacman's) installs globals where only root can write
+if [ ! -w "$(npm prefix -g)" ]; then
+    export npm_config_prefix="$HOME/.local"
 fi
 
 for pkg in {{ range .npm_global }}{{ . | quote }} {{ end }}; do
     if npm ls -g --depth=0 "$pkg" >/dev/null 2>&1; then
         echo "npm: $pkg already installed"
     else
-        npm install -g "$pkg" || echo "warn: npm install failed: $pkg" >&2
+        # npm 12 skips install scripts unless allowed; claude-code needs its own
+        npm install -g --allow-scripts="$pkg" "$pkg" || fail "$pkg"
     fi
 done
 {{ end -}}

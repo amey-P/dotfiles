@@ -5,21 +5,20 @@ set -eu
 {{ if or (eq (includeTemplate "pkgmgr" . | trim) "pkg") (not .cargo_tools) }}
 echo "cargo-tools: nothing to do"
 {{- else }}
+{{ includeTemplate "prelude" (dict "name" "30-cargo-tools" "home" .chezmoi.homeDir) }}
 # shellcheck source=/dev/null
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
 if ! command -v cargo >/dev/null 2>&1; then
-    echo "cargo-tools: cargo not found, skipping" >&2
+    fail cargo
     exit 0
 fi
 
-# crate name -> installed binary, where they differ (mirrors scripts/layers/02-cargo.sh)
+# crate name -> installed binary, where they differ
 crate_binary() {
     case "$1" in
         fd-find) echo fd ;;
         ripgrep) echo rg ;;
-        yazi-fm) echo yazi ;;
-        yazi-cli) echo ya ;;
         dua-cli) echo dua ;;
         *) echo "$1" ;;
     esac
@@ -30,10 +29,9 @@ for crate in {{ .cargo_tools | join " " }}; do
     if printf '%s\n' "$installed" | grep -q "^$crate v"; then
         echo "cargo: $crate already installed"
     elif command -v "$(crate_binary "$crate")" >/dev/null 2>&1; then
-        # e.g. yazi from brew on macOS
         echo "cargo: $crate already on PATH, skipping"
     else
-        cargo install --locked "$crate" || echo "warn: cargo install failed: $crate" >&2
+        cargo install --locked "$crate" || fail "$crate"
     fi
 done
 {{ end -}}

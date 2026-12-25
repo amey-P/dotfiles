@@ -1,11 +1,10 @@
-# Single source of truth for everything the installer installs.
-# Consumed by scripts/layers/*.sh via scripts/lib/packages.sh (read_list).
-# Keep the shape flat: two levels max, plain scalar list items.
+# Single source of truth for the package lists, read by home/.chezmoiscripts.
 #
 # Ownership: anything cargo can install is installed by cargo only. The OS
 # lists hold the editors/shell/runtime plus the bootstrap deps cargo, rustup
-# and chezmoi need. herdr, the Herdr app and (on apt) uv are installed by their
-# upstream scripts. Agent configs, skills and plugins live in agentctl, not here.
+# and chezmoi need. What an OS doesn't package, or packages too old, comes from
+# upstream: 15-linux-binaries (neovim, node, yazi), 50-herdr, 55-uv,
+# 60-herdr-app. Agent configs, skills and plugins live in agentctl, not here.
 
 packages:
   apt:
@@ -13,27 +12,31 @@ packages:
     - curl
     - wget
     - gcc
+    - make
     - pkg-config
     - libssl-dev
     - emacs
-    - neovim
     - zsh
-    - nodejs
+    - unzip
     # no fzf: apt's is too old for `fzf --zsh`; 20-install-fzf installs it from git
+    # no neovim, nodejs, yazi: too old or missing; 15-linux-binaries installs them
     # no uv: not in apt; 55-uv installs it from upstream
   pacman:
     - git
     - curl
     - wget
     - gcc
+    - make
     - pkg-config
     - openssl
     - emacs
     - neovim
     - zsh
     - nodejs
+    - npm
     - fzf
     - uv
+    - yazi
   brew:
     - git
     - curl
@@ -47,7 +50,6 @@ packages:
     - node
     - fzf
     - uv
-    # yazi's cargo build fails on macOS; 30-cargo-tools skips it once brew's is on PATH
     - yazi
   # Termux has no cargo layer, so the cargo tools come from pkg here.
   pkg:
@@ -75,8 +77,6 @@ cargo_tools:
   - fd-find
   - bat
   - gitui
-  - yazi-fm
-  - yazi-cli
   - ripgrep
   - zoxide
   - dua-cli

@@ -5,7 +5,7 @@ set -euo pipefail
 # Change default shell to zsh if not already set. Uses sudo's cached
 # credentials from the package step when available, so it doesn't prompt
 # again; a failure only warns instead of aborting the apply.
-if [[ "$SHELL" != *"zsh"* ]]; then
+if [[ "${SHELL:-}" != *"zsh"* ]]; then
     echo "Changing default shell to zsh..."
     zsh_path="$(command -v zsh)"
     if sudo -n true 2>/dev/null; then
