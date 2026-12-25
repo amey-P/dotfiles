@@ -78,7 +78,7 @@ main() {
             $sudo pacman -Syu --noconfirm "${packages[@]}"
             ;;
         brew)
-            brew install "${packages[@]}"
+            HOMEBREW_NO_ASK=1 brew install "${packages[@]}"
             ;;
         pkg)
             $sudo pkg update || true

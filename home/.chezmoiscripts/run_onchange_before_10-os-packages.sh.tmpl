@@ -19,7 +19,7 @@ $SUDO apt install -y {{ $pkgs | join " " }}
 {{- else if eq $mgr "pacman" -}}
 $SUDO pacman -Syu --noconfirm {{ $pkgs | join " " }}
 {{- else if eq $mgr "brew" -}}
-brew install {{ $pkgs | join " " }}
+HOMEBREW_NO_ASK=1 brew install {{ $pkgs | join " " }}
 {{- else if eq $mgr "pkg" -}}
 pkg update || true
 pkg install -y {{ $pkgs | join " " }}
