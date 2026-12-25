@@ -31,20 +31,30 @@ vim.lsp.config['lua'] = {
     },
 }
 
+-- Prefer the stable toolchain's rust-analyzer over the rustup proxy, which
+-- follows the project's toolchain and fails when that one lacks the component.
+local rust_analyzer = vim.fn.glob('~/.rustup/toolchains/stable-*/bin/rust-analyzer', true, true)[1]
+    or 'rust-analyzer'
+
 vim.lsp.config['rust'] = {
-    cmd = { 'rust-analyzer' },
+    cmd = { rust_analyzer },
     filetypes = { 'rust' },
     root_markers = { 'Cargo.toml', 'Cargo.lock', '.git' },
     settings = {
-        inlayHints = {
-            bindingModeHints = { enable = true },
-            chainingHints = { enable = true },
-            closingBraceHints = { enable = true, minLines = 25 },
-            closureReturnTypeHints = { enable = "always" },
-            lifetimeElisionHints = { enable = "always" },
-            parameterHints = { enable = true },
-        }
-    }
+        ['rust-analyzer'] = {
+            check = {
+                allTargets = false,
+            },
+            inlayHints = {
+                bindingModeHints = { enable = true },
+                chainingHints = { enable = true },
+                closingBraceHints = { enable = true, minLines = 25 },
+                closureReturnTypeHints = { enable = "always" },
+                lifetimeElisionHints = { enable = "always" },
+                parameterHints = { enable = true },
+            },
+        },
+    },
 }
 
 vim.lsp.config['ruff'] = {

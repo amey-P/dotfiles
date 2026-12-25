@@ -3,45 +3,20 @@
 ;; Packages: anything listed here is installed on startup if missing.
 (require 'package)
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/"))
-(setq custom-file (locate-user-emacs-file "custom.el")
-      package-selected-packages '(dracula-theme evil evil-org magit markdown-mode math-preview))
-(package-initialize)
-(unless package-archive-contents (package-refresh-contents))
-(package-install-selected-packages t)
 
-;; Appearance
-(load-theme 'dracula t)
-(when (find-font (font-spec :family "FiraCode Nerd Font Mono"))
-  (set-face-attribute 'default nil :family "FiraCode Nerd Font Mono" :weight 'regular :height 110))
+(require 'use-package-ensure)
+(setq use-package-always-ensure t)
 
-;; Editing
-(evil-mode 1)
-(which-key-mode 1)
-(add-hook 'org-mode-hook #'evil-org-mode)
+(use-package evil
+  :config
+  (evil-mode 1))
 
-;; Org
-(keymap-global-set "C-c l" #'org-store-link)
-(keymap-global-set "C-c a" #'org-agenda)
-(keymap-global-set "C-c c" #'org-capture)
-(add-hook 'org-capture-mode-hook #'delete-other-windows)
+(use-package dracula-theme
+  :config
+  (load-theme 'dracula t))
 
-(setq org-log-done 'time
-      org-agenda-files '("~/org")
-      org-refile-targets '((org-agenda-files :maxlevel . 5))
-      org-refile-use-outline-path 'file
-      org-capture-templates
-      '(("t" "Todo" entry (file+headline "~/org/todo.org" "Tasks")
-         "* TODO : %?\n  %t")
-        ("j" "Journal" entry
-         (file (lambda () (format-time-string "~/org/journal/%Y-%m-%d.org")))
-         "* %?\nEntered on %U")))
+(use-package org)
 
-;; Notes: freeform capture (C-c n n) and semantic search (C-c n s).
-(load (locate-user-emacs-file "lisp/notes.el"))
+(setq display-line-numbers-type 'relative)
+(global-display-line-numbers-mode 1)
 
-;; Markdown: render $..$ / $$..$$ math inline; C-c C-x C-l re-renders (same key as Org).
-(setq markdown-enable-math t
-      markdown-fontify-code-blocks-natively t)
-(add-hook 'markdown-mode-hook #'math-preview-all)
-(with-eval-after-load 'markdown-mode
-  (keymap-set markdown-mode-map "C-c C-x C-l" #'math-preview-all))

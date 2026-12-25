@@ -1,7 +1,7 @@
 return {
     {
         'saghen/blink.cmp',
-        build = 'cargo build --release',
+        build = function() require('blink.cmp').build():pwait() end,
         -- fuzzy = { implementation = "prefer_rust_with_warning" },
         -- version = 'v0.11.0',
         -- version = '1.*',
