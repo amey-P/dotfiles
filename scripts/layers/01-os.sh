@@ -23,6 +23,26 @@ install_herdr() {
         || log_warn "herdr install failed"
 }
 
+# Herdr desktop app; its installer adds herdr-core (hc) when missing.
+install_herdr_app() {
+    [[ "$(detect_os)" == "termux" ]] && return 0
+    command -v herdr-app &>/dev/null && return 0
+
+    log_info "Installing the Herdr app"
+    curl -fsSL https://releases.herdr.dev/app/install.sh | sh \
+        || log_warn "Herdr app install failed"
+}
+
+# uv is in the brew/pacman/pkg lists; elsewhere it comes from upstream.
+install_uv() {
+    [[ "$(detect_os)" == "termux" ]] && return 0
+    command -v uv &>/dev/null && return 0
+
+    log_info "Installing uv"
+    curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh \
+        || log_warn "uv install failed"
+}
+
 main() {
     local pkg_mgr
     pkg_mgr=$(detect_package_manager)
@@ -38,6 +58,8 @@ main() {
     if [[ ${#packages[@]} -eq 0 ]]; then
         log_warn "No package list defined for '$pkg_mgr' in $PKG_DATA_FILE"
         install_herdr
+        install_herdr_app
+        install_uv
         log_info "Install manually: git, curl, gcc, pkg-config, openssl, emacs, neovim, zsh, node, fzf"
         return 0
     fi
@@ -69,6 +91,8 @@ main() {
     esac
 
     install_herdr
+    install_herdr_app
+    install_uv
 }
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then

@@ -1,0 +1,12 @@
+#!/bin/bash
+# uv, from its upstream script where the OS package list doesn't carry it.
+set -eu
+{{ if eq (includeTemplate "pkgmgr" . | trim) "pkg" }}
+echo "uv: installed from pkg on Termux"
+{{- else }}
+if command -v uv >/dev/null 2>&1; then
+    echo "uv: already installed"
+else
+    curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh || echo "warn: uv install failed" >&2
+fi
+{{ end -}}

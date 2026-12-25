@@ -4,14 +4,14 @@
 #
 # Ownership: anything cargo can install is installed by cargo only. The OS
 # lists hold the editors/shell/runtime plus the bootstrap deps cargo, rustup
-# and chezmoi need. herdr is installed by its upstream script (01-os.sh).
-# pi_packages are pi plugins, installed unpinned with `pi install <source>`;
-# pi records them in ~/.pi/agent/settings.json, which chezmoi leaves alone.
+# and chezmoi need. herdr, the Herdr app and (on apt) uv are installed by their
+# upstream scripts. Agent configs, skills and plugins live in agentctl, not here.
 
 packages:
   apt:
     - git
     - curl
+    - wget
     - gcc
     - pkg-config
     - libssl-dev
@@ -20,9 +20,11 @@ packages:
     - zsh
     - nodejs
     # no fzf: apt's is too old for `fzf --zsh`; 20-install-fzf installs it from git
+    # no uv: not in apt; 55-uv installs it from upstream
   pacman:
     - git
     - curl
+    - wget
     - gcc
     - pkg-config
     - openssl
@@ -31,9 +33,11 @@ packages:
     - zsh
     - nodejs
     - fzf
+    - uv
   brew:
     - git
     - curl
+    - wget
     - gcc
     - pkg-config
     - openssl
@@ -42,12 +46,14 @@ packages:
     - zsh
     - node
     - fzf
+    - uv
     # yazi's cargo build fails on macOS; 30-cargo-tools skips it once brew's is on PATH
     - yazi
   # Termux has no cargo layer, so the cargo tools come from pkg here.
   pkg:
     - git
     - curl
+    - wget
     - gcc
     - pkg-config
     - openssl
@@ -56,12 +62,14 @@ packages:
     - zsh
     - nodejs
     - fzf
+    - uv
     - fd
     - bat
     - ripgrep
     - gitui
     - yazi
     - zoxide
+    - dua
 
 cargo_tools:
   - fd-find
@@ -71,12 +79,8 @@ cargo_tools:
   - yazi-cli
   - ripgrep
   - zoxide
+  - dua-cli
 
 npm_global:
   - "@anthropic-ai/claude-code"
   - "@earendil-works/pi-coding-agent"
-
-pi_packages:
-  - "npm:@plannotator/pi-extension"
-  - "npm:pi-herdr-subagents"
-  - "npm:@juicesharp/rpiv-ask-user-question"

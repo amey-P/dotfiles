@@ -1,0 +1,12 @@
+#!/bin/bash
+# Herdr desktop app, from its upstream script (adds herdr-core/hc when missing).
+set -eu
+{{ if eq (includeTemplate "pkgmgr" . | trim) "pkg" }}
+echo "herdr-app: skipped on Termux"
+{{- else }}
+if command -v herdr-app >/dev/null 2>&1 || [ -x "$HOME/.local/bin/herdr-app" ]; then
+    echo "herdr-app: already installed"
+else
+    curl -fsSL https://releases.herdr.dev/app/install.sh | sh || echo "warn: herdr-app install failed" >&2
+fi
+{{ end -}}

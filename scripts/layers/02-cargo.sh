@@ -25,6 +25,7 @@ crate_binary() {
         ripgrep) echo rg ;;
         yazi-fm) echo yazi ;;
         yazi-cli) echo ya ;;
+        dua-cli) echo dua ;;
         *) echo "$1" ;;
     esac
 }

@@ -1,0 +1,47 @@
+#!/bin/bash
+# Fonts, one file each. Reruns when this script changes; skips files already there.
+set -euo pipefail
+
+{{ if eq .chezmoi.os "linux" -}}
+FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
+{{- else if eq .chezmoi.os "darwin" -}}
+FONT_DIR="$HOME/Library/Fonts"
+{{- else -}}
+echo "No font directory for {{ .chezmoi.os }}; skipping."
+exit 0
+{{- end }}
+
+NERD="https://raw.githubusercontent.com/ryanoasis/nerd-fonts/HEAD/patched-fonts"
+GOOGLE="https://raw.githubusercontent.com/google/fonts/main/ofl"
+
+mkdir -p "$FONT_DIR"
+
+# fetch <file name> <url>: a failure only warns, so the others still install
+fetch() {
+    local dest="$FONT_DIR/$1"
+    [[ -f "$dest" ]] && return 0
+    echo "Downloading font: $1"
+    if curl -fsSL "$2" -o "$dest.part"; then
+        mv -f "$dest.part" "$dest"
+    else
+        rm -f "$dest.part"
+        echo "warn: font download failed: $1" >&2
+    fi
+}
+
+fetch DroidSansMNerdFont-Regular.otf "$NERD/DroidSansMono/DroidSansMNerdFont-Regular.otf" &
+for f in FiraCodeNerdFont{,Mono}-{Regular,Bold}.ttf; do
+    fetch "$f" "$NERD/FiraCode/$f" &
+done
+
+# Variable fonts, saved under the names Google Fonts downloads use
+for style in "" "-Italic"; do
+    fetch "EBGaramond$style-VariableFont_wght.ttf" "$GOOGLE/ebgaramond/EBGaramond$style%5Bwght%5D.ttf" &
+    fetch "SourceSerif4$style-VariableFont_opsz,wght.ttf" "$GOOGLE/sourceserif4/SourceSerif4$style%5Bopsz,wght%5D.ttf" &
+    fetch "LibreBaskerville$style-VariableFont_wght.ttf" "$GOOGLE/librebaskerville/LibreBaskerville$style%5Bwght%5D.ttf" &
+done
+wait
+
+if command -v fc-cache >/dev/null 2>&1; then
+    fc-cache -f "$FONT_DIR"
+fi
