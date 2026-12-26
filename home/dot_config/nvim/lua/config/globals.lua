@@ -17,5 +17,5 @@ vim.opt.completeopt = {'menu', 'menuone', 'noselect'}		-- Autocompletion Configu
 vim.opt.foldenable = false
 vim.api.nvim_create_autocmd({"BufEnter", "BufWinEnter"}, {
   pattern = "*", -- Adjust the pattern if needed
-  command = "setlocal foldmethod=expr foldexpr=nvim_treesitter#foldexpr()"
+  command = "setlocal foldmethod=expr foldexpr=v:lua.vim.treesitter.foldexpr()"
 })

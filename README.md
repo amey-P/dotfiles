@@ -24,7 +24,7 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply amey-P/dotfiles
 |----------|------------|
 | **Shell** | Zsh, Oh My Zsh |
 | **Editor** | Neovim, Emacs |
-| **Tools** | herdr, Herdr app, FZF, fd, bat, ripgrep, GitUI, Yazi, zoxide, uv, wget, dua |
+| **Tools** | herdr, Herdr app, FZF, fd, bat, ripgrep, GitUI, Yazi, zoxide, uv, wget, dua, tree-sitter |
 | **Fonts** | DroidSansMono and FiraCode Nerd Fonts, EB Garamond, Source Serif 4, Libre Baskerville |
 | **Agents** | pi, claude-code (programs only) |
 

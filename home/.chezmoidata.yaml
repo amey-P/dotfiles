@@ -72,6 +72,7 @@ packages:
     - yazi
     - zoxide
     - dua
+    - tree-sitter
 
 cargo_tools:
   - fd-find
@@ -80,6 +81,7 @@ cargo_tools:
   - ripgrep
   - zoxide
   - dua-cli
+  - tree-sitter-cli # nvim-treesitter builds its parsers with it
 
 npm_global:
   - "@anthropic-ai/claude-code"

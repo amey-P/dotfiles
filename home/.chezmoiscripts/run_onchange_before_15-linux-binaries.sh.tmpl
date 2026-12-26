@@ -56,9 +56,9 @@ install_yazi() {
         ln -sfn "$OPT/yazi/yazi" "$BIN/yazi" && ln -sfn "$OPT/yazi/ya" "$BIN/ya"
 }
 
-# 0.11 added vim.lsp.config, which the nvim config uses
+# nvim-treesitter needs 0.12
 have="$(nvim --version 2>/dev/null | sed -n '1s/^NVIM v//p' || true)"
-if at_least "${have:-0}" 0.11; then
+if at_least "${have:-0}" 0.12; then
     echo "neovim: $have already installed"
 else
     echo "neovim: installing the official build"
