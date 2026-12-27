@@ -1,7 +1,5 @@
 -- Set by the `review` shell command: the commit the branch started from.
 local review_base = vim.env.REVIEW_BASE
--- Review notes shared with agents (<leader>r...), from agentctl. Skipped where that is not installed.
-local review_notes = vim.fn.expand("~/.agents/skills/nvim-review")
 
 -- Pick commits of this branch and diff them: <Tab> marks the first and last, both are included.
 local function pick_range()
@@ -42,9 +40,6 @@ return {
     {
         "sindrets/diffview.nvim",
         cmd = { "DiffviewOpen", "DiffviewFileHistory" },
-        dependencies = {
-            { dir = review_notes, main = "nvim_review", opts = {}, enabled = vim.fn.isdirectory(review_notes) == 1 },
-        },
         keys = {
             {
                 "<Leader>gb",
@@ -55,6 +50,10 @@ return {
             { "<Leader>gr", pick_range, desc = "Review a range of commits" },
         },
         opts = {},
+        config = function(_, opts)
+            require("diffview").setup(opts)
+            require("nvim_review").setup() -- lua/nvim_review.lua: notes on the diff (<Leader>r...), shared with agents
+        end,
     },
     {
         "lewis6991/gitsigns.nvim",

@@ -28,8 +28,8 @@
   "telescope.nvim": { "branch": "master", "commit": "1e1bab730218eaf97fce743be3f56e51075928ac" },
   "todo-comments.nvim": { "branch": "main", "commit": "31e3c38ce9b29781e4422fc0322eb0a21f4e8668" },
   "tokyonight.nvim": { "branch": "main", "commit": "590951094a8f0b422b17c45788500fd719de86aa" },
-  "undotree": { "branch": "master", "commit": "6fa6b57cda8459e1e4b2ca34df702f55242f4e4d" },
+  "undotree": { "branch": "master", "commit": "4725ab781112592e8cf13e457d4c13a038c9ebd0" },
   "vim-fugitive": { "branch": "master", "commit": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0" },
   "vim-table-mode": { "branch": "master", "commit": "bb025308a45c67c7c8f0763ba37bc2ee3f534df0" },
-  "yazi.nvim": { "branch": "main", "commit": "94168f5279be241663a3d33f6d7f0b2c42ffed7d" }
+  "yazi.nvim": { "branch": "main", "commit": "e8a9a34c6d7bd3cd0a9b9f4718c703b51b5a6a9f" }
 }

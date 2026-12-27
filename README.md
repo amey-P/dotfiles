@@ -68,6 +68,16 @@ shell startup. `02-herdr.zsh` execs into herdr for local interactive terminals o
 `HERDR_AUTOSTART=1` is set, skipping SSH, tmux, editor/IDE terminals and shells
 already inside herdr.
 
+### Reviewing a branch in Neovim
+
+`review` opens the current branch's changes against `main` in diffview.nvim (`review dev -- src` for another base or
+path). Inside Neovim, `<Space>gb` does the same and `<Space>gr` picks a range of commits.
+
+Notes on the diff come from `home/dot_config/nvim/lua/nvim_review.lua`. The keys work once a diff has been opened:
+`<Space>rc` adds a note or reply, `<Space>re` edits, `<Space>rd` deletes, `<Space>ra` hides or shows agent notes,
+`<Space>rs` sends yours, `<Space>rl` lists them, and `]r` / `[r` move between them. Agents read and answer notes with
+the `nvim-review` skill, which is in agentctl; without it, the notes still work on their own.
+
 ## Package Lists
 
 `home/.chezmoidata.yaml` is the only place package lists are defined:
