@@ -17,5 +17,8 @@ vim.opt.completeopt = {'menu', 'menuone', 'noselect'}		-- Autocompletion Configu
 vim.opt.foldenable = false
 vim.api.nvim_create_autocmd({"BufEnter", "BufWinEnter"}, {
   pattern = "*", -- Adjust the pattern if needed
-  command = "setlocal foldmethod=expr foldexpr=v:lua.vim.treesitter.foldexpr()"
+  callback = function()
+    if vim.wo.diff then return end -- a diff has its own folds; replacing them puts its sides out of step
+    vim.cmd("setlocal foldmethod=expr foldexpr=v:lua.vim.treesitter.foldexpr()")
+  end
 })
